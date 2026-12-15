@@ -286,17 +286,23 @@ def hit_events(frames: list[TaikoFrame]) -> list[tuple[int, str, bool]]:
 
 
 def _grade(acc: float, r) -> str:
-    """osu!lazer rank (ScoreProcessor.RankFromScore): accuracy-only thresholds
-    SS=100%, S>=95%, A>=90%, B>=80%, C>=70%, else D. (Silver SS/S for HD/FL is
-    applied at draw time by colour.)"""
+    """osu!taiko rank. Accuracy cutoffs SS=100%, S>=95%, A>=90%, B>=80%,
+    C>=70%, else D (osu!lazer ScoreProcessor.RankFromScore), PLUS osu!taiko's
+    no-miss override: a play that would otherwise earn S or SS but has at least
+    one miss is demoted to A (the TaikoRuleset rank override; a single miss can
+    never hold an S). (Silver SS/S for HD/FL is applied at draw time by colour.)"""
     if acc >= 1.0:
-        return "SS"
-    if acc >= 0.95:
-        return "S"
-    if acc >= 0.90:
-        return "A"
-    if acc >= 0.80:
-        return "B"
-    if acc >= 0.70:
-        return "C"
-    return "D"
+        g = "SS"
+    elif acc >= 0.95:
+        g = "S"
+    elif acc >= 0.90:
+        g = "A"
+    elif acc >= 0.80:
+        g = "B"
+    elif acc >= 0.70:
+        g = "C"
+    else:
+        g = "D"
+    if g in ("SS", "S") and int(getattr(r, "count_miss", 0) or 0) > 0:
+        g = "A"
+    return g
