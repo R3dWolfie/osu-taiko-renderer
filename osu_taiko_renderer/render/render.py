@@ -537,7 +537,8 @@ def render_core(
         # the sim's running scene value (bound like lazer's bindable).
         # Cheap no-op outside break windows (frame bytes untouched).
         if cfg.hud_opacity > 0.0:
-            break_overlay.draw(out, p_scene.time_ms, p_scene.accuracy)
+            break_overlay.draw(out, p_scene.time_ms, p_scene.accuracy,
+                               p_scene.counts[2])
         last_gameplay = out
         writer.push(out)
 

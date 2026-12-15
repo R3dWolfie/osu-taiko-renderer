@@ -130,13 +130,15 @@ def _out_quint(u: float) -> float:
     return 1.0 - (1.0 - u) ** 5
 
 
-def grade_display(accuracy: float, mods: int) -> str:
+def grade_display(accuracy: float, mods: int, n_miss: int = 0) -> str:
     """The break overlay's Grade line text: the engine's own taiko grade
     (lazer_results.taiko_grade — single source for cutoffs) mapped to
     lazer's rank display strings, with the HD/FL silver adjustment lazer
-    applies. Lazy import: lazer_results is a heavy results-screen module."""
+    applies. `n_miss` feeds the no-miss S/SS->A override so the live grade
+    matches the results-screen rank. Lazy import: lazer_results is a heavy
+    results-screen module."""
     from osu_taiko_renderer.hud.lazer_results import taiko_grade
-    g = taiko_grade(max(0.0, min(1.0, accuracy)))
+    g = taiko_grade(max(0.0, min(1.0, accuracy)), n_miss)
     if mods & (_HD | _FL):
         if g == "SS":
             return "Silver SS"
@@ -319,7 +321,8 @@ class LazerBreakOverlay:
 
     # --- per-frame -----------------------------------------------------------
 
-    def draw(self, rgb: np.ndarray, t_ms: float, accuracy: float) -> None:
+    def draw(self, rgb: np.ndarray, t_ms: float, accuracy: float,
+             n_miss: int = 0) -> None:
         """Compose the overlay for map time t_ms onto the numpy RGB frame
         (mutated in place, like the HUD blits). Called every frame (the bar
         damp runs continuously, like lazer's Update); cheap no-op outside
@@ -398,7 +401,7 @@ class LazerBreakOverlay:
         acc = max(0.0, min(1.0, float(accuracy)))
         acc_txt = f"{math.floor(acc * 10000.0) / 100.0:.2f}%"  # FormatAccuracy
         rows = [("Accuracy", acc_txt),
-                ("Grade", grade_display(acc, self.mods))]
+                ("Grade", grade_display(acc, self.mods, n_miss))]
         ly = y0 + (TITLE_SIZE + FLOW_SPACING) * lk
         for label, value in rows:
             mid = ly + LINE_SIZE * lk / 2.0

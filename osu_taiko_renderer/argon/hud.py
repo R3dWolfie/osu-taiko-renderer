@@ -268,15 +268,24 @@ class ArgonHud:
             _blit(rgb, wholetex, fx - fractex.shape[1] - dottex.shape[1], ay, "tr")
 
         # --- pp (below accuracy) ---
+        # Respect the pp-display toggle (show_pp_counter). When the user turns
+        # the pp counter off the pipeline also skips computing pp (scene.pp
+        # stays 0), so an unguarded draw left a bare "0" on screen. Gate on the
+        # flag AND pp>0 to match the other HUD paths (hud.py / skin_hud.py) and
+        # avoid a "0" flash at the very start before pp is first computed.
         ppy = ay + int(ah) + int(lab_px * 0.6)
-        _blit(rgb, self._label("PP", lab_px), s_right, ppy, "tr")
-        pptex = self.counter.render(str(int(round(scene.pp))), h * 0.03)
-        _blit(rgb, pptex, s_right, ppy + int(lab_px * 1.2), "tr")
+        if getattr(self.cfg, "show_pp_counter", True) and getattr(scene, "pp", 0) > 0:
+            _blit(rgb, self._label("PP", lab_px), s_right, ppy, "tr")
+            pptex = self.counter.render(str(int(round(scene.pp))), h * 0.03)
+            _blit(rgb, pptex, s_right, ppy + int(lab_px * 1.2), "tr")
+            mods_anchor = ppy + int(lab_px * 1.2) + int(h * 0.03) + int(h * 0.012)
+        else:
+            mods_anchor = ppy
 
         # --- mods (below PP): coloured acronym pills ---
         mods = mod_acronyms(int(getattr(self.meta, "mods", 0) or 0))
         if mods:
-            my2 = ppy + int(lab_px * 1.2) + int(h * 0.03) + int(h * 0.012)
+            my2 = mods_anchor
             px = int(round(s_right))   # slice indices must be int (was float -> crash on modded plays)
             pill_px = max(12, int(h * 0.02))
             for ac in reversed(mods):

@@ -214,16 +214,21 @@ def ease_out_cubic(p: float) -> float:
     return 1.0 - (1.0 - p) ** 3
 
 
-def taiko_grade(acc_frac: float) -> str:
+def taiko_grade(acc_frac: float, n_miss: int = 0) -> str:
     """osu!taiko grade from accuracy [0..1] — the RANK_THRESHOLDS cutoffs
-    (the fail-soft fallback when the replay carries no grade)."""
+    (the fail-soft fallback when the replay carries no grade). osu!taiko's
+    no-miss override: a play that would otherwise be S/SS but has >=1 miss is
+    demoted to A (a single miss can never hold an S)."""
     acc_frac = _clamp01(acc_frac)
     if acc_frac >= 1.0:
-        return "SS"
-    grade = "D"
-    for lo, g in RANK_THRESHOLDS[:-1]:
-        if acc_frac >= lo:
-            grade = g
+        grade = "SS"
+    else:
+        grade = "D"
+        for lo, g in RANK_THRESHOLDS[:-1]:
+            if acc_frac >= lo:
+                grade = g
+    if grade in ("SS", "S") and int(n_miss or 0) > 0:
+        grade = "A"
     return grade
 
 
@@ -975,7 +980,7 @@ class CatchLazerResults:
         # grade), else derive from accuracy.
         raw_grade = str(getattr(meta, "grade", "") or "").upper()
         self.grade = raw_grade if raw_grade in FOR_RANK \
-            else taiko_grade(self.acc_frac)
+            else taiko_grade(self.acc_frac, int(getattr(meta, "count_miss", 0) or 0))
         self.grade_letter = {"X": "SS", "XH": "SS", "SSH": "SS",
                              "SH": "S"}.get(self.grade, self.grade)
         self.grade_rgb = FOR_RANK.get(self.grade, (0.8, 0.8, 0.85))
