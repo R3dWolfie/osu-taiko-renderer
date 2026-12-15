@@ -199,6 +199,7 @@ class RenderConfig:
     show_mods: bool = True
     show_pp_counter: bool = True
     show_hit_counter: bool = True
+    show_hit_target: bool = True
     # EXACT final pp to display (osu's OFFICIAL pp, passed by the service via
     # --pp). None -> keep the rosu estimate. When set, the results card AND the
     # live counter's endpoint are pinned to this value (the live curve keeps its

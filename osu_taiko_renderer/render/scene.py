@@ -1418,20 +1418,25 @@ class TaikoSim:
             sp.append(Sprite(g.drum_x, cy, g.drum_d, g.drum_d, "argon_drum_idle",
                              (1, 1, 1, 1)))
 
-        # --- hit target: Argon double circle + white bars. A skin lane
-        # (taiko-bar-right / taiko-bar-left) carries its own target mark, so
-        # skip the Argon overlay when the skin provides the lane. ---
-        if not self.sk_lane:
+        # --- hit target: the circle where notes are judged. osu! ALWAYS draws
+        # a hit target; a legacy skin's taiko-bar-right lane bg does NOT carry a
+        # target mark, so the old `not sk_lane` gate left legacy-skinned renders
+        # with no visible hit position (Vio: "hitcircle isnt showing"). Draw the
+        # ring for EVERY skin, gated by the show_hit_target toggle; keep the
+        # Argon-only strong-note border bars for the Argon look (they clash with
+        # a legacy lane). ---
+        if getattr(self.cfg, "show_hit_target", True):
             sp.append(Sprite(g.target_x, cy, self.note_d, self.note_d,
                              "argon_hit_target", (1, 1, 1, 1)))
-            bar_w = max(2.0, AC.HIT_TARGET_BORDER * g.scale)
-            bar_h = (1.0 - AC.DEFAULT_STRONG_SIZE) * g.pf_h
-            top_y = cy - g.pf_h / 2.0
-            bot_y = cy + g.pf_h / 2.0
-            sp.append(Sprite(g.target_x, top_y + bar_h / 2.0, bar_w, bar_h, None,
-                             (1, 1, 1, 1)))
-            sp.append(Sprite(g.target_x, bot_y - bar_h / 2.0, bar_w, bar_h, None,
-                             (1, 1, 1, 1)))
+            if not self.sk_lane:
+                bar_w = max(2.0, AC.HIT_TARGET_BORDER * g.scale)
+                bar_h = (1.0 - AC.DEFAULT_STRONG_SIZE) * g.pf_h
+                top_y = cy - g.pf_h / 2.0
+                bot_y = cy + g.pf_h / 2.0
+                sp.append(Sprite(g.target_x, top_y + bar_h / 2.0, bar_w, bar_h, None,
+                                 (1, 1, 1, 1)))
+                sp.append(Sprite(g.target_x, bot_y - bar_h / 2.0, bar_w, bar_h, None,
+                                 (1, 1, 1, 1)))
         # NO kiai glow at the hit target: in lazer Argon the KiaiGlow skin
         # component resolves to Drawable.Empty() (TaikoArgonSkinTransformer has
         # no KiaiGlow case, and TaikoPlayfield's SkinnableDrawable falls back to

@@ -61,6 +61,9 @@ def main(argv: list[str] | None = None) -> int:
                          "results card's star-rating pill is pinned to this. "
                          "Omit to keep the rosu SR estimate.")
     ap.add_argument("--hit-counter", action=BA, default=True)
+    ap.add_argument("--hit-target", action=BA, default=True,
+                    help="draw the hit-target circle where notes are judged "
+                         "(off = hide it)")
     ap.add_argument("--beatmap-hitsounds", action=BA, default=True,
                     help="use the beatmap's custom hitsounds (off = skin/default only)")
     ap.add_argument("--miss-hitsound", action=BA, default=True,
@@ -137,6 +140,7 @@ def main(argv: list[str] | None = None) -> int:
         scroll_time_ms=args.scroll_time,
         show_pp_counter=args.pp_counter,
         show_hit_counter=args.hit_counter,
+        show_hit_target=args.hit_target,
         pp_override=args.pp,
         sr_override=args.sr,
         watermark=args.watermark,
